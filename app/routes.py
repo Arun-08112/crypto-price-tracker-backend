@@ -1,16 +1,17 @@
-from flask import Blueprint, jsonify, request
-from .utils import get_crypto_price
+# routes.py
+from flask import Blueprint, jsonify
+from .utils import get_top_100
 from .auth import token_required
 
 crypto_bp = Blueprint("crypto", __name__)
 
-@crypto_bp.route("/price/<symbol>", methods=["GET"])
+
+@crypto_bp.route("/coins/top100", methods=["GET"])
 @token_required
-def price(current_user, symbol):
-    """
-    Protected endpoint to get crypto price
-    """
-    price = get_crypto_price(symbol.lower())
-    if price is None:
-        return jsonify({"error": "Invalid crypto symbol"}), 400
-    return jsonify({"symbol": symbol.upper(), "price_usd": price})
+def top_100(current_user):
+    # You can access current_user (decoded token payload) here:
+    # e.g. current_user.get("email")
+    data = get_top_100()
+    if not data:
+        return jsonify({"error": "Unable to fetch data"}), 500
+    return jsonify(data), 200

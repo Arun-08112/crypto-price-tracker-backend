@@ -1,24 +1,20 @@
 import requests
-import re
+import os
 
-def get_crypto_price(symbol):
-    """
-    Fetch current price of a crypto symbol from CoinGecko API
-    """
+COINGECKO_API_KEY = os.getenv("COINGECKO_API_KEY")
+
+def get_top_100():
+    url = "https://api.coingecko.com/api/v3/coins/markets"
+    params = {
+        "vs_currency": "usd",
+        "order": "market_cap_desc",
+        "per_page": 100,
+        "page": 1,
+        "x_cg_demo_api_key": COINGECKO_API_KEY  # NEW API KEY PARAM
+    }
+
     try:
-        url = f"https://api.coingecko.com/api/v3/simple/price?ids={symbol}&vs_currencies=usd"
-        response = requests.get(url, timeout=10)
-        data = response.json()
-
-        if symbol not in data:
-            return None
-
-        return data[symbol]["usd"]
-
+        response = requests.get(url, params=params, timeout=10)
+        return response.json()
     except Exception:
         return None
-
-
-def validate_email(email):
-    regex = r'^\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'
-    return re.match(regex, email)
